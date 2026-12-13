@@ -4,7 +4,7 @@ OUT ?= $(BUILD_DIR)/$(BUILD_NAME)
 
 build:
 	mkdir -p $(BUILD_DIR)
-	gcc -o $(OUT) *.c -lfuse3 -lkubernetes -lcurl -lcrypto -lyaml
+	gcc -o $(OUT) src/*.c -lfuse3 -lkubernetes -lcurl -lcrypto -lyaml
 
 clean:
 	rm -rdf $(BUILD_DIR)
