@@ -1,13 +1,44 @@
 #include "namespaces.h"
 #include "private_data.h"
+#include "utilities.h"
 
+#include <curl/curl.h>
+#include <stdio.h>
 #include <kubernetes/api/CoreV1API.h>
+
+int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_info* info)
+{
+  printf("[getattr][namespace] Setting up attributes for %s\n", path);
+
+  struct fuse_context *ctx = fuse_get_context();
+  struct kube_data *kdata = ctx->private_data;
+
+  char namespace[64];
+  int parsed = sscanf(path, "/%63[^/]", namespace);
+
+  stbuf->st_mode = S_IFDIR | 0755;
+  stbuf->st_nlink = 2;
+
+  if (parsed == 0)
+  {
+    printf("[getattr][namespace] Unable to parse namespace name.\n");
+  }
+
+  if (parsed >= 1)
+  {
+    v1_namespace_t *ns = CoreV1API_readNamespace(kdata->apiClient, namespace, NULL);
+    if (ns != NULL)
+    {
+        stbuf->st_mtim.tv_sec = parse_iso8601(ns->metadata->creation_timestamp);
+    }
+  }
+
+  return 0;
+}
 
 int readdir_namespaces(void* buff, fuse_fill_dir_t fill_dir)
 {
-  printf("[readdir][namespace] Getting FUSE context.\n");
   struct fuse_context *ctx = fuse_get_context();
-  printf("[readdir][namespace] Accessing private data.\n");
   struct kube_data *kdata = ctx->private_data;
 
   printf("[readdir][namespace] Mounting dot folders.\n");

@@ -10,6 +10,17 @@
 #include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
 
+int count_slashes(const char* path)
+{
+  int slash_count = 0;
+
+  for (const char *c = path; *c; c++) {
+    if (*c == '/') slash_count++;
+  }
+
+  return slash_count;
+}
+
 void* init_h (struct fuse_conn_info *conn, struct fuse_config *conf)
 {
   printf("[init] Initializing Kube FS\n");
@@ -47,16 +58,11 @@ int getattr_h (const char* path, struct stat* stbuf, struct fuse_file_info* info
 
   memset(stbuf, 0, sizeof(struct stat));
 
-  int deep_count = 0;
+  int slash_count = count_slashes(path);
 
-  for (const char *c = path; *c; c++) {
-    if (*c == '/') deep_count++;
-  }
-
-  if (deep_count <= 3)
+  if (slash_count == 1)
   {
-    stbuf->st_mode = S_IFDIR | 0755;
-    stbuf->st_nlink = 2;
+    return getattr_namespace(path, stbuf, info);
   } else {
     stbuf->st_mode = S_IFREG | 0755;
     stbuf->st_nlink = 1;
@@ -82,9 +88,11 @@ int readdir_h (
 {
   printf("[readdir]: Resolving for path %s\n", path);
 
-  if (strcmp(path, "/") == 0)
+  int slash_count = count_slashes(path);
+
+  if (slash_count == 1 && strlen(path) == 1)
   {
-    printf("[readdir]: Going for namespaces\n");
+    printf("[readdir]: Listing namespaces\n");
     readdir_namespaces(buff, fill_dir);
   }
 
