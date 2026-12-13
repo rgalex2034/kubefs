@@ -1,18 +1,14 @@
 #include <stdlib.h>
-#include <fcntl.h>
-#include <string.h>
 #include <stdio.h>
-#include <regex.h>
+#include <string.h>
+#include <sys/stat.h>
 
 #include "fuse_version.h"
-
-#include <fuse3/fuse.h>
-
 #include "private_data.h"
 #include "namespaces.h"
 
+#include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
-#include <kubernetes/include/apiClient.h>
 
 void* init_h (struct fuse_conn_info *conn, struct fuse_config *conf)
 {

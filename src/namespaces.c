@@ -2,7 +2,6 @@
 #include "private_data.h"
 
 #include <kubernetes/api/CoreV1API.h>
-#include <kubernetes/model/v1_namespace_list.h>
 
 int readdir_namespaces(void* buff, fuse_fill_dir_t fill_dir)
 {
