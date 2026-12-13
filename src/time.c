@@ -23,6 +23,7 @@ time_t parse_iso8601(const char *date)
 
   time.tm_mon  -= 1;
   time.tm_year -= 1900;
+  time.tm_isdst = -1;
 
   return mktime(&time) - timezone;
 }
