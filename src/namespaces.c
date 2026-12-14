@@ -16,21 +16,23 @@ int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_in
   char namespace[64];
   int parsed = sscanf(path, "/%63[^/]", namespace);
 
-  stbuf->st_mode = S_IFDIR | 0755;
-  stbuf->st_nlink = 2;
-
-  if (parsed == 0)
+  if (parsed < 1)
   {
     printf("[getattr][namespace] Unable to parse namespace name.\n");
+    return -1;
   }
 
-  if (parsed >= 1)
+  v1_namespace_t *ns = CoreV1API_readNamespace(kdata->apiClient, namespace, NULL);
+  if (ns != NULL)
   {
-    v1_namespace_t *ns = CoreV1API_readNamespace(kdata->apiClient, namespace, NULL);
-    if (ns != NULL)
-    {
-        stbuf->st_mtim.tv_sec = parse_iso8601(ns->metadata->creation_timestamp);
-    }
+    stbuf->st_mode = S_IFDIR | 0755;
+    stbuf->st_nlink = 2;
+    stbuf->st_mtim.tv_sec = parse_iso8601(ns->metadata->creation_timestamp);
+  }
+  // Namespace not found, just skip it
+  else
+  {
+    return -1;
   }
 
   return 0;
@@ -53,13 +55,15 @@ int readdir_namespaces(void* buff, fuse_fill_dir_t fill_dir)
 
   printf("[readdir][namespace] return code %ld\n", kdata->apiClient->response_code);
 
-  if (ns_list)
+  if (!ns_list)
   {
-    listEntry_t *entry = NULL;
-    list_ForEach(entry, ns_list->items) {
-      v1_namespace_t *ns = entry->data;
-      fill_dir(buff, ns->metadata->name, NULL, 0, FUSE_FILL_DIR_DEFAULTS);
-    }
+    return -1;
+  }
+
+  listEntry_t *entry = NULL;
+  list_ForEach(entry, ns_list->items) {
+    v1_namespace_t *ns = entry->data;
+    fill_dir(buff, ns->metadata->name, NULL, 0, FUSE_FILL_DIR_DEFAULTS);
   }
 
   return 0;

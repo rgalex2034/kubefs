@@ -6,6 +6,7 @@
 #include "fuse_version.h"
 #include "private_data.h"
 #include "namespaces.h"
+#include "resources.h"
 
 #include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
@@ -60,12 +61,25 @@ int getattr_h (const char* path, struct stat* stbuf, struct fuse_file_info* info
 
   int slash_count = count_slashes(path);
 
-  if (slash_count == 1)
+  // Root
+  if (strcmp(path, "/") == 0) {
+    stbuf->st_mode = S_IFDIR | 0755;
+    stbuf->st_nlink = 2;
+  }
+  // First folder is a namespace
+  else if (slash_count == 1)
   {
     return getattr_namespace(path, stbuf, info);
-  } else {
-    stbuf->st_mode = S_IFREG | 0755;
-    stbuf->st_nlink = 1;
+  }
+  // Next folder lists the resource kinds
+  else if (slash_count == 2)
+  {
+    return getattr_resource(path, stbuf, info);
+  }
+  // Does not exists
+  else
+  {
+    return -1;
   }
 
   return 0;
@@ -90,10 +104,17 @@ int readdir_h (
 
   int slash_count = count_slashes(path);
 
+  // When listing root, return namespaces
   if (slash_count == 1 && strlen(path) == 1)
   {
     printf("[readdir]: Listing namespaces\n");
-    readdir_namespaces(buff, fill_dir);
+    return readdir_namespaces(buff, fill_dir);
+  }
+  // When listing a namespace, return resource kinds
+  else if (slash_count == 1)
+  {
+    printf("[readdir]: Listing resource kinds\n");
+    return readdir_resources(buff, fill_dir);
   }
 
   return 0;
