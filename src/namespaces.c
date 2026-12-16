@@ -3,6 +3,8 @@
 #include "utilities.h"
 
 #include <curl/curl.h>
+#include <kubernetes/model/v1_namespace.h>
+#include <kubernetes/model/v1_namespace_list.h>
 #include <stdio.h>
 #include <kubernetes/api/CoreV1API.h>
 
@@ -32,9 +34,11 @@ int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_in
   // Namespace not found, just skip it
   else
   {
+    v1_namespace_free(ns);
     return -1;
   }
 
+  v1_namespace_free(ns);
   return 0;
 }
 
@@ -66,6 +70,7 @@ int readdir_namespaces(void* buff, fuse_fill_dir_t fill_dir)
     fill_dir(buff, ns->metadata->name, NULL, 0, FUSE_FILL_DIR_DEFAULTS);
   }
 
+  v1_namespace_list_free(ns_list);
   return 0;
 }
 

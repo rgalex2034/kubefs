@@ -7,6 +7,7 @@
 #include "private_data.h"
 #include "namespaces.h"
 #include "resources.h"
+#include "generics.h"
 
 #include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
@@ -76,6 +77,10 @@ int getattr_h (const char* path, struct stat* stbuf, struct fuse_file_info* info
   {
     return getattr_resource(path, stbuf, info);
   }
+  else if (slash_count == 3)
+  {
+    return getattr_generic(path, stbuf, info);
+  }
   // Does not exists
   else
   {
@@ -115,6 +120,11 @@ int readdir_h (
   {
     printf("[readdir]: Listing resource kinds\n");
     return readdir_resources(buff, fill_dir);
+  }
+  else if (slash_count == 2)
+  {
+    printf("[readdir]: Listing generic\n");
+    return readdir_generics(path, buff, fill_dir);
   }
 
   return 0;

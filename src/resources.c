@@ -1,6 +1,7 @@
 #include "resources.h"
 #include "private_data.h"
 #include <kubernetes/api/CoreV1API.h>
+#include <kubernetes/model/v1_api_resource_list.h>
 #include <string.h>
 
 int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info* info)
@@ -37,10 +38,12 @@ int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info
       strcmp(res->singular_name, "namespace") != 0
     )
     {
+      v1_api_resource_list_free(resource_list);
       return 0;
     }
   }
 
+  v1_api_resource_list_free(resource_list);
   return -1;
 }
 
@@ -74,6 +77,8 @@ int readdir_resources(void* buff, fuse_fill_dir_t fill_dir)
         fill_dir(buff, res->name, NULL, 0, FUSE_FILL_DIR_DEFAULTS);
       }
     }
+
+    v1_api_resource_list_free(resource_list);
   }
 
   return 0;
