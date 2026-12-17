@@ -1,6 +1,5 @@
 #include "generics.h"
 
-#include <json-c/json_object.h>
 #include <stdio.h>
 #include <sys/stat.h>
 #include <kubernetes/include/generic.h>
