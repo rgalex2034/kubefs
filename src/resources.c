@@ -1,7 +1,6 @@
 #include "resources.h"
 #include "private_data.h"
 #include <kubernetes/api/CoreV1API.h>
-#include <kubernetes/model/v1_api_resource_list.h>
 #include <string.h>
 
 int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info* info)

@@ -1,3 +1,4 @@
+#include <kubernetes/include/apiClient.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -27,7 +28,7 @@ void* init_h (struct fuse_conn_info *conn, struct fuse_config *conf)
 {
   printf("[init] Initializing Kube FS\n");
 
-  struct kube_data *kdata = malloc(sizeof(struct kube_data));
+  struct kube_data *kdata = calloc(1, sizeof(struct kube_data));
 
   if (kdata == NULL)
   {
@@ -132,6 +133,8 @@ int readdir_h (
 
 int main(int argc, char* argv[])
 {
+  apiClient_setupGlobalEnv();
+
   const struct fuse_operations op = {
     .init = &init_h,
     .getattr = &getattr_h,
@@ -140,6 +143,8 @@ int main(int argc, char* argv[])
   };
 
   int exitcode = fuse_main(argc, argv, &op, NULL);
+
+  apiClient_unsetupGlobalEnv();
 
   return exitcode;
 }
