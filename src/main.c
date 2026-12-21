@@ -9,6 +9,7 @@
 #include "namespaces.h"
 #include "resources.h"
 #include "generics.h"
+#include "utilities.h"
 
 #include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
@@ -85,7 +86,7 @@ int getattr_h (const char* path, struct stat* stbuf, struct fuse_file_info* info
   // Does not exists
   else
   {
-    return -1;
+    return -ENOENT;
   }
 
   return 0;

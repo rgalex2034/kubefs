@@ -1,5 +1,6 @@
 #include "resources.h"
 #include "private_data.h"
+#include "utilities.h"
 #include <kubernetes/api/CoreV1API.h>
 #include <string.h>
 
@@ -12,20 +13,19 @@ int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info
 
   char _[64];
   char res_name[64];
-  if (sscanf(path, "/%63[^/]/%63[^/]", _, res_name) < 1)
+  if (sscanf(path, "/%63[^/]/%63[^/]", _, res_name) < 2)
   {
-    return -1;
+    return -ENOENT;
   }
 
   stbuf->st_nlink = 2;
   stbuf->st_mode = S_IFDIR | 0755;
 
-  CoreV1API_getAPIResources(kdata->apiClient);
   v1_api_resource_list_t *resource_list = CoreV1API_getAPIResources(kdata->apiClient);
 
   if (resource_list == NULL)
   {
-    return -1;
+    return from_http_status_to_error(kdata->apiClient->response_code);
   }
 
   listEntry_t *entry;
@@ -33,8 +33,8 @@ int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info
   {
     v1_api_resource_t *res = entry->data;
     if (
-      strcmp(res->name, res_name) == 0 &&
-      strcmp(res->singular_name, "namespace") != 0
+      strcmp(res->name, res_name) == 0
+      && res->namespaced == 1
     )
     {
       v1_api_resource_list_free(resource_list);
@@ -43,7 +43,7 @@ int getattr_resource(const char* path, struct stat* stbuf, struct fuse_file_info
   }
 
   v1_api_resource_list_free(resource_list);
-  return -1;
+  return -ENOENT;
 }
 
 int readdir_resources(void* buff, fuse_fill_dir_t fill_dir)
@@ -65,7 +65,7 @@ int readdir_resources(void* buff, fuse_fill_dir_t fill_dir)
       if (
         // Skip namespace resource, already resolved through parent
         // folder.
-        strcmp(res->singular_name, "namespace") != 0
+        res->namespaced == 1
         // Some comples sub resource are presented as path with slashes,
         // like "pods/status", which we do not want. We want to print
         // root resources and thus, must not contain any slash.

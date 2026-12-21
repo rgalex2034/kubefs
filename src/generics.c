@@ -1,4 +1,5 @@
 #include "generics.h"
+#include "utilities.h"
 
 #include <stdio.h>
 #include <sys/stat.h>
@@ -22,7 +23,7 @@ int readdir_generics(const char* path, void* buff, fuse_fill_dir_t fill_dir)
   if (sscanf(path, "/%63[^/]/%63[^/]", ns, kind) < 2)
   {
     printf("[readdir][generics] Can't parse path.\n");
-    return -1;
+    return -ENOENT;
   }
 
   struct fuse_context *ctx = fuse_get_context();
@@ -33,6 +34,11 @@ int readdir_generics(const char* path, void* buff, fuse_fill_dir_t fill_dir)
   genericClient_t* gclient = genericClient_create(kdata->apiClient, "", "v1", kind);
 
   char *json_string = Generic_listNamespaced(gclient, ns, NULL);
+  if (json_string == NULL)
+  {
+    genericClient_free(gclient);
+    return from_http_status_to_error(kdata->apiClient->response_code);
+  }
 
   json_object *root = json_tokener_parse(json_string);
   json_object *items = json_object_object_get(root, "items");

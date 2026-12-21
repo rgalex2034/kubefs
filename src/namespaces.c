@@ -21,7 +21,7 @@ int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_in
   if (parsed < 1)
   {
     printf("[getattr][namespace] Unable to parse namespace name.\n");
-    return -1;
+    return -ENOENT;
   }
 
   v1_namespace_t *ns = CoreV1API_readNamespace(kdata->apiClient, namespace, NULL);
@@ -34,8 +34,7 @@ int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_in
   // Namespace not found, just skip it
   else
   {
-    v1_namespace_free(ns);
-    return -1;
+    return from_http_status_to_error(kdata->apiClient->response_code);
   }
 
   v1_namespace_free(ns);
@@ -61,7 +60,7 @@ int readdir_namespaces(void* buff, fuse_fill_dir_t fill_dir)
 
   if (!ns_list)
   {
-    return -1;
+    return from_http_status_to_error(kdata->apiClient->response_code);
   }
 
   listEntry_t *entry = NULL;
