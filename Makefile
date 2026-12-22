@@ -2,7 +2,7 @@ DEBUG_DIR = debug
 BUILD_NAME = kubefs
 OUT ?= build
 
-.PHONY: clean clean-build clean-debug build debug rebuild run
+.PHONY: clean clean-build clean-debug build debug rebuild
 
 build:
 	mkdir -p $(OUT)
@@ -21,6 +21,3 @@ clean-debug:
 clean: clean-build clean-debug
 
 rebuild: clean-build build
-
-run: build
-	$(OUT) -f
