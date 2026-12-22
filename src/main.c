@@ -27,6 +27,9 @@ int count_slashes(const char* path)
 
 void* init_h (struct fuse_conn_info *conn, struct fuse_config *conf)
 {
+  (void)conn;
+  (void)conf;
+
   printf("[init] Initializing Kube FS\n");
 
   struct kube_data *kdata = calloc(1, sizeof(struct kube_data));
@@ -112,6 +115,8 @@ int getattr_h (const char* path, struct stat* stbuf, struct fuse_file_info* info
 
 int opendir_h (const char* path, struct fuse_file_info* info)
 {
+  (void)info;
+
   printf("[opendir]: Resolving for path %s\n", path);
   return 0;
 }
@@ -125,6 +130,10 @@ int readdir_h (
   enum fuse_readdir_flags flags
 )
 {
+  (void)offset;
+  (void)info;
+  (void)flags;
+
   printf("[readdir]: Resolving for path %s\n", path);
 
   int slash_count = count_slashes(path);

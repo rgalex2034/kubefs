@@ -10,6 +10,9 @@
 
 int getattr_generic(const char* path, struct stat* stbuf, struct fuse_file_info* info)
 {
+  (void)path;
+  (void)info;
+
   stbuf->st_mode = S_IFREG | 0666;
   stbuf->st_nlink = 1;
   return 0;

@@ -10,6 +10,8 @@
 
 int getattr_namespace (const char* path, struct stat* stbuf, struct fuse_file_info* info)
 {
+  (void)info;
+
   printf("[getattr][namespace] Setting up attributes for %s\n", path);
 
   struct fuse_context *ctx = fuse_get_context();

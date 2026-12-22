@@ -6,7 +6,7 @@ OUT ?= build
 
 build:
 	mkdir -p $(OUT)
-	gcc -o $(OUT)/$(BUILD_NAME) src/*.c -lfuse3 -lkubernetes -lcurl -lcrypto -lyaml -ljson-c
+	gcc -Wall -Wextra -Wpedantic -Wshadow -o $(OUT)/$(BUILD_NAME) src/*.c -lfuse3 -lkubernetes -lcurl -lcrypto -lyaml -ljson-c
 
 clean-build:
 	rm -rdf $(OUT)
