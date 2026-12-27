@@ -1,4 +1,3 @@
-#include <kubernetes/include/apiClient.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,6 +12,7 @@
 
 #include <fuse3/fuse.h>
 #include <kubernetes/config/kube_config.h>
+#include <kubernetes/include/apiClient.h>
 
 int count_slashes(const char* path)
 {
@@ -150,6 +150,7 @@ int readdir_h (
     printf("[readdir]: Listing resource kinds\n");
     return readdir_resources(buff, fill_dir);
   }
+  // When lsiting a specific object, return generic
   else if (slash_count == 2)
   {
     printf("[readdir]: Listing generic\n");

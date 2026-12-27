@@ -12,6 +12,8 @@ int from_http_status_to_error(long status)
       return -EACCES;
     case 404:
       return -ENOENT;
+    case 405:
+      return -EPERM;
     case 429:
       return -EAGAIN;
     default:

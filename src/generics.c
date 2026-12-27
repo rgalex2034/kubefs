@@ -2,6 +2,7 @@
 #include "utilities.h"
 
 #include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <kubernetes/include/generic.h>
 #include <json-c/json.h>
@@ -49,6 +50,20 @@ int getattr_generic(const char* path, struct stat* stbuf, struct fuse_file_info*
   }
 
   json_object *root = json_tokener_parse(json_string);
+
+  json_object *jkind = json_object_object_get(root, "kind");
+  const char *kind = json_object_get_string(jkind);
+  if (strcmp(kind, "Status") == 0)
+  {
+    json_object *jcode = json_object_object_get(root, "code");
+    int code = json_object_get_int(jcode);
+    if (code == 0)
+    {
+      return -ENOENT;
+    }
+    return from_http_status_to_error(code);
+  }
+
   json_object *metadata = json_object_object_get(root, "metadata");
   json_object *jcreationTimestamp = json_object_object_get(metadata, "creationTimestamp");
   const char *creationTimestamp = json_object_get_string(jcreationTimestamp);
@@ -87,6 +102,20 @@ int readdir_generics(const char* path, void* buff, fuse_fill_dir_t fill_dir)
   }
 
   json_object *root = json_tokener_parse(json_string);
+
+  json_object *jkind = json_object_object_get(root, "kind");
+  const char *kind = json_object_get_string(jkind);
+  if (strcmp(kind, "Status") == 0)
+  {
+    json_object *jcode = json_object_object_get(root, "code");
+    int code = json_object_get_int(jcode);
+    if (code == 0)
+    {
+      return -ENOENT;
+    }
+    return from_http_status_to_error(code);
+  }
+
   json_object *items = json_object_object_get(root, "items");
 
   int length = json_object_array_length(items);
